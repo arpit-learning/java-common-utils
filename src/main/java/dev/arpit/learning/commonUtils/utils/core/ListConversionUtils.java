@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.arpit.learning.commonUtils.constants.LogConstant;
+import dev.arpit.learning.commonUtils.constants.ResponseMessage;
 import dev.arpit.learning.logger.core.ILogger;
 import dev.arpit.learning.logger.core.LoggerFactory;
 import java.io.IOException;
@@ -24,12 +24,12 @@ public class ListConversionUtils {
   }
 
   public static @NonNull List<String> stringToList(@NonNull String str) {
-    logger.info(LogConstant.STRING_TO_LIST_CONVERSION);
+    logger.info(ResponseMessage.STRING_TO_LIST_CONVERSION);
     List<String> listStr = new ArrayList<>();
     mapper.enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
 
     if (StringUtils.isNullOrEmpty(str)) {
-      logger.info(LogConstant.EMPTY_STRING_FOUND);
+      logger.info(ResponseMessage.EMPTY_STRING_FOUND);
       return listStr;
     }
 
@@ -37,7 +37,7 @@ public class ListConversionUtils {
     try {
       jsonNode = mapper.readTree(str);
     } catch (IOException e) {
-      logger.error(LogConstant.STRING_TO_LIST_CONVERSION_EXC, e);
+      logger.error(ResponseMessage.STRING_TO_LIST_CONVERSION_EXC, e);
       return listStr;
     }
 
