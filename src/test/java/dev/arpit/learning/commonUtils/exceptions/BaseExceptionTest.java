@@ -28,11 +28,13 @@ class BaseExceptionTest {
 
   @Test
   void test_constructor_and_value() {
-    BaseError mockError = mock(BaseError.class);
-    BaseException exception = new BaseException("Test Message", mockError);
+    BaseError error = new BaseError();
+    error.setTitle("Test Title");
+    BaseException exception = new BaseException("Test Message", error);
 
     assertEquals("Test Message", exception.getMessage());
-    assertEquals(mockError, exception.getBaseError());
+    assertNotNull(exception.getBaseError());
+    assertEquals("Test Title", exception.getBaseError().getTitle());
     assertEquals("Test Message", exception.value());
   }
 
