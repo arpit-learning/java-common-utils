@@ -1,7 +1,7 @@
 package dev.arpit.learning.commonUtils.utils.date;
 
-import dev.arpit.learning.commonUtils.constants.LogConstant;
 import dev.arpit.learning.commonUtils.constants.LogConstantFields;
+import dev.arpit.learning.commonUtils.constants.ResponseMessage;
 import dev.arpit.learning.commonUtils.models.Pair;
 import dev.arpit.learning.logger.core.ILogger;
 import dev.arpit.learning.logger.core.LoggerFactory;
@@ -28,7 +28,8 @@ public class DatetimeUtils {
   }
 
   public static @NonNull String getFormattedCurrentTimestamp() {
-    return getFormattedTimestamp(getCurrentTimestamp(), LogConstant.TIMESTAMP_FORMAT.getMessage());
+    return getFormattedTimestamp(
+        getCurrentTimestamp(), ResponseMessage.TIMESTAMP_FORMAT.getMessage());
   }
 
   public static @NonNull String getFormattedCurrentTimestamp(@NonNull String datetimeFormat) {
@@ -45,7 +46,7 @@ public class DatetimeUtils {
       DateTimeFormatter formatter = DateTimeFormatter.ofPattern(datetimeFormat);
       return LocalDateTime.parse(datetime, formatter);
     } catch (Exception e) {
-      logger.error(LogConstant.UNABLE_TO_CONVERT_STRING_TO_DATE_FORMAT, e);
+      logger.error(ResponseMessage.UNABLE_TO_CONVERT_STRING_TO_DATE_FORMAT, e);
       return null;
     }
   }
@@ -55,9 +56,9 @@ public class DatetimeUtils {
     try {
       DateTimeFormatter formatter = DateTimeFormatter.ofPattern(datetimeFormat);
       LocalDate.parse(datetime, formatter);
-      logger.debug(LogConstant.VALID_DATE_FORMAT_FOUND, LogConstantFields.DATE, datetime);
+      logger.debug(ResponseMessage.VALID_DATE_FORMAT_FOUND, LogConstantFields.DATE, datetime);
     } catch (Exception e) {
-      logger.error(LogConstant.INVALID_DATE_ERROR, e);
+      logger.error(ResponseMessage.INVALID_DATE_ERROR, e);
       return false;
     }
 
@@ -128,7 +129,7 @@ public class DatetimeUtils {
         data.put("completedWeek", false);
       }
     } catch (DateTimeParseException e) {
-      logger.error(LogConstant.UNABLE_TO_CONVERT_STRING_TO_DATE_FORMAT, e);
+      logger.error(ResponseMessage.UNABLE_TO_CONVERT_STRING_TO_DATE_FORMAT, e);
     }
 
     return data;

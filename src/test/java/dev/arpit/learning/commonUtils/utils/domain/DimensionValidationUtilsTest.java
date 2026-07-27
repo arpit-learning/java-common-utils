@@ -32,6 +32,7 @@ class DimensionValidationUtilsTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
   void test_validateComplexDimensionAttribute_withExceptionAtFirstCheck_shouldCatchAndContinue() {
     try (MockedStatic<ValidationUtils> mocked = mockStatic(ValidationUtils.class)) {
       mocked
@@ -57,6 +58,7 @@ class DimensionValidationUtilsTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
   void test_validateComplexDimensionAttribute_withExceptionInLoopCheck_shouldCatchAndContinue() {
     try (MockedStatic<ValidationUtils> mocked = mockStatic(ValidationUtils.class)) {
       // Return false for first check, throw for second

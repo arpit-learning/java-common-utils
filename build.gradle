@@ -144,6 +144,7 @@ repositories {
 
 dependencies {
     annotationProcessor ('org.projectlombok:lombok')
+    compileOnly ('jakarta.servlet:jakarta.servlet-api')
     runtimeOnly ('ch.qos.logback:logback-classic')
     runtimeOnly ('io.micrometer:micrometer-observation')
     runtimeOnly ('org.apache.logging.log4j:log4j-api')
@@ -165,6 +166,7 @@ dependencies {
     implementation ('org.springframework:spring-web')
     implementation platform ('com.amazonaws:aws-java-sdk-bom:1.12.797')
     implementation platform ('org.springframework.boot:spring-boot-dependencies:4.1.0')
+    testCompileOnly ('jakarta.servlet:jakarta.servlet-api')
     testRuntimeOnly ('org.junit.platform:junit-platform-launcher')
     testRuntimeOnly ('org.junit.jupiter:junit-jupiter-engine')
     testImplementation ('org.junit.jupiter:junit-jupiter-api')

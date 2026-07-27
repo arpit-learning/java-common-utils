@@ -1,7 +1,7 @@
 package dev.arpit.learning.commonUtils.utils.file;
 
-import dev.arpit.learning.commonUtils.constants.LogConstant;
 import dev.arpit.learning.commonUtils.constants.LogConstantFields;
+import dev.arpit.learning.commonUtils.constants.ResponseMessage;
 import dev.arpit.learning.logger.core.ILogger;
 import dev.arpit.learning.logger.core.LoggerFactory;
 import java.io.File;
@@ -32,13 +32,13 @@ public class FileUtils {
 
   public static boolean isFileValid(@NonNull String filePath) {
     if (filePath.isEmpty()) {
-      logger.error(LogConstant.EMPTY_FILE_PATH_FOUND, LogConstantFields.FILE_PATH, filePath);
+      logger.error(ResponseMessage.EMPTY_FILE_PATH_FOUND, LogConstantFields.FILE_PATH, filePath);
       return false;
     }
 
     File file = new File(filePath);
     if (!file.exists() || !Files.isReadable(file.toPath())) {
-      logger.error(LogConstant.FILE_NOT_EXIST_OR_NOT_READABLE);
+      logger.error(ResponseMessage.FILE_NOT_EXIST_OR_NOT_READABLE);
       return false;
     }
 
@@ -51,7 +51,7 @@ public class FileUtils {
       String filename = StringUtils.getFilenameExtension(url.getPath());
       return filename != null ? filename : "";
     } catch (java.net.MalformedURLException e) {
-      logger.error(LogConstant.GET_FILE_EXTENSION_FAILED, e);
+      logger.error(ResponseMessage.GET_FILE_EXTENSION_FAILED, e);
       return "";
     }
   }
@@ -60,7 +60,7 @@ public class FileUtils {
     try {
       return Files.readString(new File(filePath).toPath());
     } catch (java.io.IOException e) {
-      logger.error(LogConstant.EXCEPTION, LogConstantFields.ERR_MSG, e.getMessage());
+      logger.error(ResponseMessage.EXCEPTION, LogConstantFields.ERR_MSG, e.getMessage());
       return null;
     }
   }
@@ -69,7 +69,7 @@ public class FileUtils {
     try {
       Files.writeString(new File(filePath).toPath(), content);
     } catch (java.io.IOException e) {
-      logger.error(LogConstant.WRITE_TO_FILE_IO_EXC, e.getMessage());
+      logger.error(ResponseMessage.WRITE_TO_FILE_IO_EXC, e.getMessage());
     }
   }
 
@@ -77,7 +77,7 @@ public class FileUtils {
     try {
       return Files.deleteIfExists(new File(filePath).toPath());
     } catch (java.io.IOException e) {
-      logger.error(LogConstant.EXCEPTION, LogConstantFields.ERR_MSG, e.getMessage());
+      logger.error(ResponseMessage.EXCEPTION, LogConstantFields.ERR_MSG, e.getMessage());
       return false;
     }
   }

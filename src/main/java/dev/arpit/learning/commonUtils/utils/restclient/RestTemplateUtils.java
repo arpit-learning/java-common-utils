@@ -1,7 +1,7 @@
 package dev.arpit.learning.commonUtils.utils.restclient;
 
-import dev.arpit.learning.commonUtils.constants.LogConstant;
 import dev.arpit.learning.commonUtils.constants.LogConstantFields;
+import dev.arpit.learning.commonUtils.constants.ResponseMessage;
 import dev.arpit.learning.commonUtils.utils.core.StringUtils;
 import dev.arpit.learning.logger.core.ILogger;
 import dev.arpit.learning.logger.core.LoggerFactory;
@@ -10,6 +10,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import lombok.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -18,7 +19,7 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.*;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 public class RestTemplateUtils {
@@ -31,8 +32,10 @@ public class RestTemplateUtils {
           .readTimeout(Duration.ofSeconds(READ_TIMEOUT))
           .build();
 
-  private static URI buildUri(
-      String url, @Nullable Map<String, String> queryParams, Object... uriVariables) {
+  private static @NonNull URI buildUri(
+      String url,
+      @Nullable Map<String, String> queryParams,
+      @NonNull Object @NonNull ... uriVariables) {
     MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
 
     if (queryParams != null) {
@@ -40,15 +43,12 @@ public class RestTemplateUtils {
         params.add(entry.getKey(), entry.getValue());
       }
     }
-
-    if (uriVariables != null) {
-      url = StringUtils.getString(url, uriVariables);
-    }
+    url = StringUtils.getString(url, uriVariables);
 
     return UriComponentsBuilder.fromUriString(url).queryParams(params).build().toUri();
   }
 
-  private static HttpHeaders getRequestHeaders(Map<String, String> headerMap) {
+  private static @NonNull HttpHeaders getRequestHeaders(@NonNull Map<String, String> headerMap) {
     HttpHeaders headers = new HttpHeaders();
     for (Map.Entry<String, String> entry : headerMap.entrySet()) {
       headers.add(entry.getKey(), entry.getValue());
@@ -65,6 +65,18 @@ public class RestTemplateUtils {
     return new HttpEntity<>(body, (HttpHeaders) null);
   }
 
+  private static RestTemplate getRestTemplate(int connectTimeout, int readTimeout) {
+    RestTemplate templateToUse = defaultRestTemplate;
+    if (connectTimeout != -1 || readTimeout != -1) {
+      templateToUse =
+          new RestTemplateBuilder()
+              .connectTimeout(Duration.ofSeconds(connectTimeout))
+              .readTimeout(Duration.ofSeconds(readTimeout))
+              .build();
+    }
+    return templateToUse;
+  }
+
   public static <R, T> @NonNull ResponseEntity<T> makeHTTPRequest(
       @NonNull URI uri,
       @NonNull HttpMethod httpMethod,
@@ -72,16 +84,9 @@ public class RestTemplateUtils {
       @NonNull Class<T> responseType,
       int connectTimeout,
       int readTimeout) {
-    RestTemplate templateToUse = defaultRestTemplate;
-    if (connectTimeout != -1 && readTimeout != -1) {
-      templateToUse =
-          new RestTemplateBuilder()
-              .connectTimeout(Duration.ofSeconds(connectTimeout))
-              .readTimeout(Duration.ofSeconds(readTimeout))
-              .build();
-    }
+    RestTemplate templateToUse = getRestTemplate(connectTimeout, readTimeout);
     logger.info(
-        LogConstant.MAKING_HTTP_REQUEST,
+        ResponseMessage.MAKING_HTTP_REQUEST,
         LogConstantFields.URI,
         uri,
         LogConstantFields.HTTP_METHOD,
@@ -96,14 +101,14 @@ public class RestTemplateUtils {
       ResponseEntity<T> httpResponse =
           templateToUse.exchange(uri, httpMethod, requestEntity, responseType);
       logger.info(
-          LogConstant.COMPLETED_HTTP_REQUEST,
+          ResponseMessage.COMPLETED_HTTP_REQUEST,
           LogConstantFields.URI,
           uri,
           LogConstantFields.HTTP_RESPONSE,
           httpResponse);
       return httpResponse;
     } catch (RuntimeException e) {
-      logger.error(LogConstant.RUNTIME_EXCEPTION_EXC_WHILE_CALLING_API, e);
+      logger.error(ResponseMessage.RUNTIME_EXCEPTION_EXC_WHILE_CALLING_API, e);
       throw e;
     }
   }
@@ -152,10 +157,122 @@ public class RestTemplateUtils {
         -1);
   }
 
-  private static HttpEntity<MultiValueMap<String, Object>> getCSVAsStreamRequestEntity(
+  public static <T> @NonNull ResponseEntity<T> makeMultiPartHTTPRequest(
+      @NonNull URI uri,
+      @NonNull HttpMethod httpMethod,
+      @Nullable HttpEntity<?> requestEntity,
+      @NonNull Class<T> responseType,
+      int connectTimeout,
+      int readTimeout,
+      int retryCount) {
+    RestTemplate restTemplate = getRestTemplate(connectTimeout, readTimeout);
+    logger.info(
+        ResponseMessage.MAKING_HTTP_REQUEST,
+        LogConstantFields.URI,
+        uri,
+        LogConstantFields.HTTP_METHOD,
+        httpMethod,
+        LogConstantFields.HTTP_ENTITY,
+        requestEntity,
+        LogConstantFields.CONNECTION_TIMEOUT,
+        connectTimeout,
+        LogConstantFields.READ_TIMEOUT,
+        readTimeout);
+    try {
+      ResponseEntity<T> httpResponse =
+          restTemplate.exchange(uri, httpMethod, requestEntity, responseType);
+      logger.info(
+          ResponseMessage.COMPLETED_HTTP_REQUEST,
+          LogConstantFields.URI,
+          uri,
+          LogConstantFields.HTTP_RESPONSE,
+          httpResponse);
+      logger.info(
+          ResponseMessage.HTTP_HEADERS,
+          LogConstantFields.URI,
+          uri,
+          LogConstantFields.HTTP_STATUS_CODE,
+          httpResponse.getStatusCode().value(),
+          LogConstantFields.X_APPLICATION_CONTEXT,
+          httpResponse.getHeaders().get(LogConstantFields.X_APPLICATION_CONTEXT),
+          LogConstantFields.HTTP_RESPONSE_TIME,
+          httpResponse.getHeaders().get(LogConstantFields.UPSTREAM_RESPONSE_TIME));
+      return httpResponse;
+    } catch (RuntimeException e) {
+      logger.warn(
+          ResponseMessage.RUNTIME_EXCEPTION_EXC_WHILE_CALLING_API,
+          LogConstantFields.ERR_SHORT_CODE,
+          ResponseMessage.RUNTIME_EXCEPTION_EXC_WHILE_CALLING_API.getShortCode());
+      logger.error(ResponseMessage.RUNTIME_EXCEPTION_EXC_WHILE_CALLING_API, e);
+      if (retryCount > 0) {
+        return makeMultiPartHTTPRequest(
+            uri,
+            httpMethod,
+            requestEntity,
+            responseType,
+            connectTimeout,
+            readTimeout,
+            --retryCount);
+      } else {
+        throw e;
+      }
+    }
+  }
+
+  public static <T> @NonNull ResponseEntity<T> makeMultiPartHTTPRequest(
+      @NonNull URI uri,
+      @NonNull HttpMethod httpMethod,
+      @Nullable HttpEntity<?> requestEntity,
+      @NonNull Class<T> responseType,
+      int retryCount) {
+    return makeMultiPartHTTPRequest(
+        uri, httpMethod, requestEntity, responseType, -1, -1, retryCount);
+  }
+
+  public static <T> @NonNull ResponseEntity<T> makeMultiPartHTTPRequest(
+      @NonNull String url,
+      @NonNull HttpMethod httpMethod,
+      @NonNull Class<T> responseType,
+      @Nullable HashMap<String, Object> bodyParams,
+      @Nullable HashMap<String, String> queryParams,
+      @Nullable HashMap<String, String> headers,
+      int retryCount,
+      Object... uriVariables) {
+    return makeMultiPartHTTPRequest(
+        buildUri(url, queryParams, uriVariables),
+        httpMethod,
+        getRequestEntity(bodyParams, headers),
+        responseType,
+        -1,
+        -1,
+        retryCount);
+  }
+
+  public static <T> @NonNull ResponseEntity<T> makeMultiPartHTTPRequest(
+      @NonNull String url,
+      @NonNull HttpMethod httpMethod,
+      @NonNull Class<T> responseType,
+      @Nullable HashMap<String, Object> bodyParams,
+      @Nullable HashMap<String, String> queryParams,
+      @Nullable HashMap<String, String> headers,
+      int connectTimeout,
+      int readTimeout,
+      int retryCount,
+      Object... uriVariables) {
+    return makeMultiPartHTTPRequest(
+        buildUri(url, queryParams, uriVariables),
+        httpMethod,
+        getRequestEntity(bodyParams, headers),
+        responseType,
+        connectTimeout,
+        readTimeout,
+        retryCount);
+  }
+
+  private static @NonNull HttpEntity<MultiValueMap<String, Object>> getCSVAsStreamRequestEntity(
       String paramName, String fileName, String dataToSend) {
     MultiValueMap<String, Object> bodyMap = new LinkedMultiValueMap<>();
-    logger.info(LogConstant.DATA_SENT_FOR_THE_CSV, LogConstantFields.DATA_TO_SEND, dataToSend);
+    logger.info(ResponseMessage.DATA_SENT_FOR_THE_CSV, LogConstantFields.DATA_TO_SEND, dataToSend);
     ByteArrayResource contentsAsResource =
         new ByteArrayResource(dataToSend.getBytes(StandardCharsets.UTF_8)) {
           @Override
@@ -216,10 +333,10 @@ public class RestTemplateUtils {
         return new ResponseEntity<>((byte[]) null, HttpStatus.NO_CONTENT);
       }
       if (response.getStatusCode() == HttpStatus.OK) {
-        logger.info(LogConstant.API_RESPONSE, LogConstantFields.STATUS_CODE, HttpStatus.OK);
+        logger.info(ResponseMessage.API_RESPONSE, LogConstantFields.STATUS_CODE, HttpStatus.OK);
       } else if (response.getStatusCode() == HttpStatus.PARTIAL_CONTENT) {
         logger.debug(
-            LogConstant.API_RESPONSE,
+            ResponseMessage.API_RESPONSE,
             LogConstantFields.STATUS_CODE,
             HttpStatus.PARTIAL_CONTENT,
             LogConstantFields.MSG,
@@ -231,7 +348,7 @@ public class RestTemplateUtils {
         boolean created = parent.mkdirs();
         if (!created) {
           logger.error(
-              LogConstant.EXCEPTION,
+              ResponseMessage.EXCEPTION,
               LogConstantFields.ERR_MSG,
               "Failed to create parent directories");
         }
@@ -239,7 +356,7 @@ public class RestTemplateUtils {
       Files.write(file.toPath(), responseBody);
       return response;
     } catch (Exception e) {
-      logger.error(LogConstant.EXCEPTION, LogConstantFields.ERR_MSG, e);
+      logger.error(ResponseMessage.EXCEPTION, LogConstantFields.ERR_MSG, e);
     }
 
     return new ResponseEntity<>((byte[]) null, HttpStatus.NO_CONTENT);
