@@ -21,4 +21,7 @@ public final class LogConstantFields {
   public static final String PERFORM_MORE_ITERATIONS = "perform_more_iterations";
   public static final String MSG = "Message";
   public static final String S3_URL = "s3_url";
+  public static final String X_APPLICATION_CONTEXT = "x-application-context";
+  public static final String HTTP_RESPONSE_TIME = "response_time";
+  public static final String UPSTREAM_RESPONSE_TIME = "x-envoy-upstream-service-time";
 }

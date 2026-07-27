@@ -252,6 +252,7 @@ class JsonNodeUtilsTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
   void test_getNonEmptyStrings_exceptionInValidation() {
     try (MockedStatic<ValidationUtils> mocked = mockStatic(ValidationUtils.class)) {
       mocked

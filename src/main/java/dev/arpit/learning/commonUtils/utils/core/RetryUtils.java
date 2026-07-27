@@ -1,7 +1,7 @@
 package dev.arpit.learning.commonUtils.utils.core;
 
-import dev.arpit.learning.commonUtils.constants.LogConstant;
 import dev.arpit.learning.commonUtils.constants.LogConstantFields;
+import dev.arpit.learning.commonUtils.constants.ResponseMessage;
 import dev.arpit.learning.logger.core.ILogger;
 import dev.arpit.learning.logger.core.LoggerFactory;
 import java.util.function.Supplier;
@@ -17,11 +17,11 @@ public class RetryUtils {
       } catch (Exception e) {
         if (attempt >= maxAttempts) {
           logger.error(
-              LogConstant.EXCEPTION, LogConstantFields.ERR_MSG, "Max retry attempts reached");
+              ResponseMessage.EXCEPTION, LogConstantFields.ERR_MSG, "Max retry attempts reached");
           throw e;
         }
         logger.warn(
-            LogConstant.EXCEPTION,
+            ResponseMessage.EXCEPTION,
             LogConstantFields.ERR_MSG,
             "Attempt " + attempt + " failed, retrying in " + delayMs + "ms");
         try {

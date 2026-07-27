@@ -1,6 +1,6 @@
 package dev.arpit.learning.commonUtils.utils.core;
 
-import dev.arpit.learning.commonUtils.constants.LogConstant;
+import dev.arpit.learning.commonUtils.constants.ResponseMessage;
 import dev.arpit.learning.commonUtils.exceptions.EmptyValidatorNotFoundException;
 import dev.arpit.learning.commonUtils.models.Pair;
 import dev.arpit.learning.logger.core.ILogger;
@@ -128,7 +128,7 @@ public class ValidationUtils {
     }
 
     logger.error(
-        LogConstant.VALIDATOR_NOT_FOUND,
+        ResponseMessage.VALIDATOR_NOT_FOUND,
         " for object: ",
         obj,
         " of resolvableType: ",

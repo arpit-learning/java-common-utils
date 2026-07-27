@@ -65,6 +65,7 @@ class NotEmptyRuleTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
   public void
       test_withValidColumnNameAndNullValueAndMockedValidationUtilsToThrowEmptyValidatorNotFoundException_shouldThrowValidationError() {
     // act

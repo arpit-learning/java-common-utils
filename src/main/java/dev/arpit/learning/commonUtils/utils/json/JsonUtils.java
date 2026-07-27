@@ -6,8 +6,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import dev.arpit.learning.commonUtils.constants.LogConstant;
 import dev.arpit.learning.commonUtils.constants.LogConstantFields;
+import dev.arpit.learning.commonUtils.constants.ResponseMessage;
 import dev.arpit.learning.logger.core.ILogger;
 import dev.arpit.learning.logger.core.LoggerFactory;
 import java.io.IOException;
@@ -23,7 +23,7 @@ public class JsonUtils {
     try {
       return objectMapper.writeValueAsString(obj);
     } catch (JsonProcessingException e) {
-      logger.error(LogConstant.OBJECT_TO_STRING_CONVERSION_EXC, LogConstantFields.ERR_MSG, e);
+      logger.error(ResponseMessage.OBJECT_TO_STRING_CONVERSION_EXC, LogConstantFields.ERR_MSG, e);
       return "";
     }
   }
@@ -37,7 +37,7 @@ public class JsonUtils {
     try {
       return objectMapper.readValue(jsonStr, objClass);
     } catch (IOException e) {
-      logger.error(LogConstant.OBJECT_TO_STRING_CONVERSION_EXC, LogConstantFields.ERR_MSG, e);
+      logger.error(ResponseMessage.OBJECT_TO_STRING_CONVERSION_EXC, LogConstantFields.ERR_MSG, e);
       return null;
     }
   }
@@ -47,7 +47,7 @@ public class JsonUtils {
     try {
       return objectMapper.readValue(jsonStr, objClass);
     } catch (IOException e) {
-      logger.error(LogConstant.OBJECT_TO_STRING_CONVERSION_EXC, LogConstantFields.ERR_MSG, e);
+      logger.error(ResponseMessage.OBJECT_TO_STRING_CONVERSION_EXC, LogConstantFields.ERR_MSG, e);
       throw e;
     }
   }
@@ -56,7 +56,7 @@ public class JsonUtils {
     try {
       return objectMapper.treeToValue(jsonNode, template);
     } catch (IOException e) {
-      logger.error(LogConstant.OBJECT_TO_STRING_CONVERSION_EXC, LogConstantFields.ERR_MSG, e);
+      logger.error(ResponseMessage.OBJECT_TO_STRING_CONVERSION_EXC, LogConstantFields.ERR_MSG, e);
       return null;
     }
   }
